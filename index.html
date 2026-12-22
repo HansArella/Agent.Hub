@@ -1,0 +1,200 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Agent Hub</title><link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon.svg"><meta name="theme-color" content="#16211f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&display=swap">
+<script src="https://js.puter.com/v2/"></script>
+<style>
+:root{--bg:#e9eeeb;--pane:#f8faf8;--ink:#16211f;--mut:#58675f;--line:#d0d9d4;--l:38%;--hot:#b8430d}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1413;--pane:#151d1b;--ink:#e4ede9;--mut:#8b9d96;--line:#27332f;--l:68%;--hot:#fb923c}}
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;display:grid;grid-template-columns:230px minmax(0,1fr) 300px;grid-template-rows:auto 1fr;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+h1,h2,b,.th b{font-family:"Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.01em}
+header{grid-column:1/-1;display:flex;align-items:baseline;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line)}
+h1{font-size:1.2rem;margin:0}#calls{color:var(--mut);font-size:.85rem}
+section{background:var(--pane);min-height:0;overflow:auto;display:flex;flex-direction:column}
+#team{grid-area:2/1;border-right:1px solid var(--line);padding:8px}#chan{grid-area:2/2}#board{grid-area:2/3;border-left:1px solid var(--line);padding:12px}
+h2{font-size:1rem;margin:4px 6px 8px}
+.row{display:grid;grid-template-columns:28px 1fr;gap:8px;width:100%;text-align:left;padding:7px 6px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;cursor:pointer;align-items:center}
+.row[aria-pressed=true]{background:var(--bg);box-shadow:inset 3px 0 0 hsl(var(--h) 55% var(--l))}
+.row small{display:block;color:var(--mut);font-size:.78rem;line-height:1.25}
+.dot{width:28px;height:28px;border-radius:50%;background:hsl(var(--h) 55% var(--l));color:var(--pane);display:grid;place-items:center;font:700 .72rem "Bricolage Grotesque",system-ui}
+.row.work .dot{animation:p 1s ease-in-out infinite}@keyframes p{50%{transform:scale(.8);opacity:.6}}
+@media(prefers-reduced-motion:reduce){.row.work .dot{animation:none;outline:3px solid hsl(var(--h) 55% var(--l));outline-offset:2px}}
+#feed{flex:1;overflow:auto;padding:16px}
+.empty{color:var(--mut);max-width:46ch}.empty button{display:block;margin:6px 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;text-align:left}
+.msg{border-left:4px solid hsl(var(--h) 55% var(--l));padding:2px 0 2px 12px;margin:0 0 14px}
+.msg.final{background:var(--bg);padding:10px 12px;border-radius:0 8px 8px 0}
+.mh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mh b{color:hsl(var(--h) 55% var(--l))}
+.to{padding:0 8px;border:1px solid hsl(var(--h) 55% var(--l));border-radius:99px;color:hsl(var(--h) 55% var(--l));font-size:.78rem}
+.via{color:var(--mut);font-size:.76rem;margin-left:auto}.mb{white-space:pre-wrap;word-break:break-word}.msg.err{--h:20}
+form{display:flex;flex-direction:column;gap:6px;padding:10px 16px;border-top:1px solid var(--line)}
+#who{color:var(--mut);font-size:.85rem}.in{display:flex;gap:8px}
+textarea{flex:1;resize:none;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;font:inherit;min-height:48px}
+.go{padding:0 20px;border:0;border-radius:8px;background:var(--ink);color:var(--pane);font:600 1rem "Bricolage Grotesque",system-ui;cursor:pointer}.go:disabled{opacity:.5}
+:is(button,textarea):focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.task{border:1px solid var(--line);border-left:4px solid hsl(var(--h) 55% var(--l));border-radius:6px;padding:8px 10px;margin-bottom:8px;background:var(--bg)}
+.task.queued{opacity:.6}.th{display:flex;justify-content:space-between}.th b{color:hsl(var(--h) 55% var(--l))}.st{font-size:.78rem;color:var(--mut)}.task.work .st{color:var(--hot)}
+.tt{font-size:.9rem}.af{font-size:.78rem;color:var(--mut);margin-top:2px}.mut{color:var(--mut)}
+details{margin-top:auto;padding-top:10px;color:var(--mut);font-size:.85rem}.q{display:grid;grid-template-columns:84px 1fr auto;gap:6px;align-items:center;margin:5px 0}
+.bar{height:7px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--mut)}.bar i.hot{background:var(--hot)}
+#gbar{display:flex;gap:6px;margin:0 0 10px}#gbar select{flex:1;min-width:0;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;font:inherit}
+.sm{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;font:inherit;cursor:pointer}
+.row.out{opacity:.55}.row.out small{color:var(--hot)}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--pane);color:var(--ink);max-width:420px;width:92%}dialog::backdrop{background:#0008}
+dialog input[type=text]{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;font:inherit;margin-bottom:10px}
+dialog label{display:block;padding:3px 0}dialog menu{display:flex;gap:8px;justify-content:flex-end;padding:0;margin:12px 0 0}dialog .go{padding:8px 18px}
+#pzl{margin-left:auto;font-size:.8rem;color:var(--mut)}#chips{display:flex;gap:4px;flex-wrap:wrap}#chips .sm{padding:2px 8px;font-size:.78rem}
+.badge{font-size:.72rem;padding:0 7px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}.badge.bad{color:var(--hot);border-color:var(--hot)}
+.msg.warn{border-left-color:var(--hot)}.msg.warn .mh b{color:var(--hot)}
+.nl{font-size:.82rem;padding:3px 0;border-bottom:1px solid var(--line)}.nl .tm{color:var(--mut);margin-right:6px}.nl b{margin-right:6px}.nl.warn{color:var(--hot)}.nl.bad{color:var(--hot);font-weight:600}#plog{max-height:210px;overflow:auto;margin:6px 0}#ntl{display:block;font-size:.82rem}
+nav{display:none}
+@media(max-width:899px){
+ body{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}
+ #team,#chan,#board{grid-area:2/1;display:none;border:0}
+ body[data-tab=chan] #chan,body[data-tab=team] #team,body[data-tab=board] #board{display:flex}
+ nav{display:flex;border-top:1px solid var(--line);background:var(--pane)}
+ nav button{flex:1;padding:12px;border:0;background:none;color:var(--mut);font:600 .95rem "Bricolage Grotesque",system-ui}
+ nav button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 3px 0 var(--ink)}}
+</style></head><body data-tab="chan">
+<header><h1>Agent Hub</h1><span id="gname"></span><span id="calls"></span><span id="pzl"><label><input type="checkbox" id="pz"> Use Puter (Claude, Grok, Perplexity)</label> <span id="ps"></span> <button class="sm" id="pc" type="button" hidden>Connect Puter</button></span></header>
+<section id="team"><h2>Groups</h2><div id="gbar"><select id="grp" aria-label="Group"></select><button class="sm" id="newg">New</button><button class="sm" id="delg">Delete</button></div><h2>Members</h2><div id="roster"></div><h2>Connections</h2><div id="conn"></div></section>
+<section id="chan"><div id="feed" aria-live="polite"></div>
+<form id="f"><div id="who"></div><div id="chips"></div><div class="in"><textarea id="q" placeholder="Describe a goal" required></textarea><button class="go" id="go">Send</button></div></form></section>
+<section id="board"><h2>Chief's process</h2><div id="phase" class="mut"></div><label class="mut" id="ntl"><input type="checkbox" id="nt"> Notify me when a mission finishes</label><div id="plog"></div><h2>Tasks</h2><div id="tasks"></div></section>
+<dialog id="dlg"><form method="dialog" id="gf"><h2>New group</h2><input type="text" id="gn" placeholder="Group name, e.g. App builders" required><div id="gm"></div><p class="mut">Chief (Claude) always leads the group.</p><menu><button class="sm" value="cancel" formnovalidate>Cancel</button><button class="go" value="ok">Create</button></menu></form></dialog>
+<nav role="tablist"><button data-t="chan" aria-selected="true">Channel</button><button data-t="board" aria-selected="false">Tasks</button><button data-t="team" aria-selected="false">Team</button></nav>
+<script>
+const $=s=>document.querySelector(s),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let K=localStorage.getItem("k")||"",agents=[],tried0=0,calls=0,target="team",busy=0,mid=0,usePuter=localStorage.getItem("pz")!=="0",qc={},puterState="",puterUser="",puterQuotaAt=0,groups,cur;const MAX=14,work={},rt={},dead=new Map();
+const DEF=[{id:"assist",name:"Assistance team",members:["chief","gemini","planner","drafter","notetaker","tutor"]},{id:"web",name:"Web studio",members:["chief","designer","coder","tester","reviewer","writer"]},{id:"code",name:"Coding team",members:["chief","architect","coder","tester","reviewer"]},{id:"research",name:"Research desk",members:["chief","researcher","factchecker","docreader","summarizer","analyst"]},{id:"content",name:"Content studio",members:["chief","writer","translator","trends","summarizer","guardrail"]}];
+const FAM={designer:"c",architect:"c",coder:"c",tester:"c",reviewer:"c",writer:"t",summarizer:"t",translator:"t",researcher:"f",factchecker:"f",docreader:"f",trends:"f",analyst:"d",guardrail:"s"};
+const EX={assist:["Plan my week: gym three times and two hours of study a day","Draft a polite email asking to move a meeting","Turn these meeting notes into action items"],web:["Design a landing page for a coffee shop with a menu and booking form","Redesign a to-do app screen to feel calmer and more modern"],code:["Build a small expense tracker web app and list the files it needs","Review a plan for a login system and find security gaps","Write tests for a function that validates email addresses"],research:["Research electric bikes under $1000 and write a buying guide","Summarize the pros and cons of remote work with sources"],content:["Write a launch post for a coffee shop and translate it to Spanish","Draft three social posts about a new app"]};
+const byId=i=>agents.find(a=>a.id===i),hue=i=>i==="you"?215:i==="hub"?95:(agents.findIndex(a=>a.id===i)*47+200)%360,nm=i=>i==="you"?"You":i==="hub"?"Hub":byId(i)?.name||i;
+const strip=t=>t.replace(/^@\w+:.*$/gm,"").replace(/^STATUS:.*$/gim,"").trim(),isDead=a=>Date.now()-(dead.get(a.id)||0)<9e5,TS=g=>rt[g.id].tasks,members=()=>cur.members.map(byId).filter(Boolean);
+const save=()=>localStorage.setItem("groups",JSON.stringify(groups));
+async function api(p,b){const r=await fetch(p,{method:b?"POST":"GET",headers:{"x-key":K,"content-type":"application/json"},body:b?JSON.stringify(b):undefined});const j=await r.json();if(!r.ok){const e=new Error(j.error||r.status);e.exhausted=r.status===429;e.partial=j.partial||"";e.fails=j.fails||[];throw e}return j}
+function render(m){const d=el("div","msg"+(m.final?" final":"")+(m.err?" err":"")+(m.warn?" warn":""));d.style.setProperty("--h",hue(m.from));const h=el("div","mh");h.append(el("b","",m.err?"Problem":m.warn?"Heads up":nm(m.from)));
+ if(m.to&&m.to!=="all"){const c=el("span","to","to "+nm(m.to));c.style.setProperty("--h",hue(m.to));h.append(c)}
+ if(m.via)h.append(el("span","via",m.via));d.append(h,el("div","mb",m.text));$("#feed").append(d);d.scrollIntoView({block:"end"})}
+function post(m,g=cur){rt[g.id].feed.push(m);if(g===cur){$("#feed .empty")?.remove();render(m)}}
+function feed(){const f=$("#feed");f.innerHTML="";const F=rt[cur.id].feed;if(!F.length){const em=el("div","empty");em.append(el("p","",`Give ${cur.name} a goal. Chief (Claude) splits it up, members can ask each other for help, and if one runs out of free quota the job moves to a teammate.`));
+ (EX[cur.id]||["Plan a small project and list the first three steps","Explain a topic simply, then check the facts"]).forEach(g=>{const b=el("button","",g);b.onclick=()=>{$("#q").value=g;$("#q").focus()};em.append(b)});f.append(em)}F.forEach(render)}
+const who=()=>target==="team"?`Talking to ${cur.name}. Chief will split the goal.`:"Talking directly to "+nm(target)+".";
+function roster(){const r=$("#roster");r.innerHTML="";
+ [{id:"team",name:"Whole group",job:"Chief (Claude) splits the goal"},...members()].forEach(a=>{const note=a.id==="team"?a.job:agentNote(a),out=a.id!=="team"&&(isDead(a)||noFree(a)),b=el("button","row"+(work[a.id]?" work":"")+(out?" out":""));b.style.setProperty("--h",a.id==="team"?215:hue(a.id));b.setAttribute("aria-pressed",target===a.id);
+  const d=el("span","dot",a.id==="team"?"All":a.name.slice(0,2)),t=el("span");t.append(el("b","",a.name),el("small","",note));b.append(d,t);
+  b.onclick=()=>{target=a.id;roster();$("#who").textContent=who();document.body.dataset.tab="chan"};r.append(b)})}
+function board(){const b=$("#tasks");b.innerHTML="";const T=TS(cur);if(!T.length)b.append(el("p","mut","Tasks appear here when Chief splits a goal."));
+ T.forEach(t=>{const c=el("div","task "+t.state);c.style.setProperty("--h",hue(t.agent));const th=el("div","th");th.append(el("b","",nm(t.agent)),el("span","st",{queued:"waiting",work:"working",done:"done"}[t.state]));c.append(th,el("div","tt",t.task));
+  if(t.from)c.append(el("div","af","taken over from "+nm(t.from)));if(t.after.length)c.append(el("div","af","after "+t.after.map(i=>nm(T.find(x=>x.id===i)?.agent)).join(", ")));b.append(c)});
+ const R=rt[cur.id],dn=T.filter(t=>t.state==="done").length;$("#phase").textContent=R.phase?"Chief: "+R.phase+(R.phase==="Working"?` (${dn}/${T.length} tasks done)`:""):"Chief is waiting for a goal.";plog();
+ $("#calls").textContent=calls?`${calls}/${MAX} model calls`:""}
+function setGroup(id){cur=groups.find(g=>g.id===id)||groups[0];localStorage.setItem("gid",cur.id);rt[cur.id]??={feed:[],tasks:[],log:[],phase:""};target="team";
+ $("#grp").innerHTML=groups.map(g=>`<option value="${g.id}"${g===cur?" selected":""}>${g.name.replace(/[<&]/g,"")}</option>`).join("");$("#delg").hidden=groups.length<2;
+ $("#gname").textContent=cur.name;$("#who").textContent=who();feed();roster();board();chips()}
+const LBL={groq120:"Groq",groq20:"Groq",gemini:"Gemini",geminilite:"Gemini",openrouter:"OpenRouter",cf:"Cloudflare AI"},warned=new Map();
+function notice(key,text,g=cur){if(Date.now()-(warned.get(key)||0)<3e5)return;warned.set(key,Date.now());post({from:"hub",text,warn:1},g)}
+const puterOk=()=>usePuter&&!!window.puter&&puterState==="ok";
+const puterReady=()=>usePuter&&!!window.puter&&puterState!=="auth"&&puterState!=="verify"&&!(puterState==="quota"&&Date.now()-puterQuotaAt<9e5);
+const noFree=a=>Object.keys(qc).length>0&&!(a.puter&&puterOk())&&!(a.lanes||[]).some(l=>qc[l]&&qc[l].key&&qc[l].used<qc[l].limit);
+function agentNote(a){if(isDead(a)||noFree(a))return"Out of free quota. Work moves to teammates.";if(a.puter&&usePuter&&(puterState==="auth"||puterState==="verify"))return"Needs Puter sign-in. A free model answers for now.";return a.job}
+function pStatus(){const s=$("#ps"),b=$("#pc");if(!usePuter){s.textContent="";b.hidden=true;return}
+ s.textContent={off:"Puter unavailable",auth:"Puter: sign-in needed",ok:"Puter: "+(puterUser||"connected"),quota:"Puter: free allowance used up",verify:"Puter: verification needed"}[puterState]||"";b.hidden=!(puterState==="auth"||puterState==="verify")}
+async function puterCheck(){if(!window.puter){puterState="off";pStatus();return}try{if(await puter.auth.isSignedIn()){const u=await puter.auth.getUser();puterUser=u?.username||"";puterState="ok"}else puterState="auth"}catch(e){puterState="auth"}pStatus();roster()}
+function puterFail(err,a){let s="";try{s=JSON.stringify(err)+" "+(err?.message||err?.error?.message||"")}catch(e){s=String(err)}s=s.toLowerCase();
+ if(/verification_required/.test(s)){puterState="verify";notice("pv","Puter needs to verify your account (phone or card) before it can answer. Check puter.com, or turn off Use Puter to stay on free Gemini and Groq.")}
+ else if(/insufficient|quota|balance|credit|funds|limit|usage|402|429/.test(s)){puterState="quota";puterQuotaAt=Date.now();notice("pq","Your free Puter allowance looks used up. Claude, Grok and Perplexity roles use free Gemini and Groq models for now. Puter is retried in 15 minutes.")}
+ else if(/auth|sign.?in|log.?in|unauthor|permission|401/.test(s)){puterState="auth";notice("pa","Puter needs you to sign in. Press Connect Puter. A free model answered for now.")}
+ else notice("po"+a.id,`Puter could not answer for ${a.name}. A free model answered instead.`);pStatus();roster()}
+function serverFails(l){for(const f of l||[]){const n=LBL[f.lane]||f.lane;if(f.status==="nokey")notice("nk"+n,`${n} has no key saved, so it was skipped. Add it in your Worker settings (see README).`);else if(f.status===401||f.status===403)notice("bk"+n,`${n} rejected its key (error ${f.status}). Check the key you saved.`)}}
+async function quota(){try{const q=await api("/api/quota");qc={};q.forEach(x=>qc[x.lane]=x);
+ const rows=q.map(x=>{const st=!x.key?["Needs key",1]:x.used>=x.limit?["Out for today",1]:x.used/x.limit>.8?["Almost out",1]:["Ready",0];return`<div class="q"><span title="${x.model}">${LBL[x.lane]||x.lane}${x.lane.endsWith("20")||x.lane==="geminilite"?" lite":""}</span><div class="bar"><i class="${st[1]?"hot":""}" style="width:${Math.min(100,x.used/x.limit*100)}%"></i></div><span class="badge${st[1]?" bad":""}">${st[0]} · ${x.used}/${x.limit}</span></div>`}).join("");
+ $("#conn").innerHTML=`<div class="q"><span>Puter</span><span></span><span class="badge${puterState==="ok"?"":" bad"}">${{ok:"Ready",auth:"Sign in",quota:"Allowance used",verify:"Verify account",off:"Unavailable"}[puterState]||"Unknown"}</span></div>`+rows;roster()}catch(e){}}
+async function puterRun(sys,t,model){const r=await puter.ai.chat([{role:"system",content:sys},{role:"user",content:t}],{model});const c=r?.message?.content;return typeof c==="string"?c:Array.isArray(c)?c.map(x=>x.text||"").join(""):String(r)}
+async function say(a,text,sys){if(++calls>MAX)throw new Error(`Stopped at ${MAX} model calls to protect your free quota.`);board();work[a.id]=(work[a.id]||0)+1;roster();
+ try{if(a.puter&&puterReady()){try{return{text:await puterRun(sys,text,a.puter),via:"Puter · "+a.puter}}catch(err){puterFail(err,a)}}
+  try{const r=await api("/api/run",{agent:a.id,text,system:sys});serverFails(r.fails);return{text:r.text,via:r.lane}}catch(e){serverFails(e.fails);throw e}}
+ finally{work[a.id]--;roster()}}
+function pick(a,g,tried){const pool=g.members.map(byId).filter(x=>x&&x.id!=="chief"&&!tried.has(x.id)&&!isDead(x)),ch=byId("chief"),same=pool.filter(x=>x.dept===a.dept);
+ return same.find(x=>x.role==="employee")||same[0]||pool[0]||(!tried.has("chief")&&!isDead(ch)?ch:null)}
+// Run a job with agent a. If a is out of free quota, hand the job to the best teammate and say so in the channel.
+async function delegate(a,text,mk,g,tried=new Set()){tried.add(a.id);let part="";
+ if(!isDead(a)){try{return{...await say(a,text,mk(a)),by:a}}catch(e){if(!e.exhausted)throw e;calls--;dead.set(a.id,Date.now());part=e.partial||"";roster()}}
+ const b=pick(a,g,tried);if(!b)throw new Error("Everyone in this group is out of free quota. Try again later, or add agents that use other providers.");
+ notify(g,"chief",`${a.name} is out of free quota; ${b.name} took over`,"warn");post({from:"hub",to:b.id,text:`${a.name} is out of free quota. ${b.name} takes over this job${part?" and finishes the part "+a.name+" had started":""}.`},g);
+ return delegate(b,text+`\n\n(${a.name} ran out of quota, so you are taking over this job.)`+(part?`\n\nWork already done by ${a.name} (unfinished):\n${part}\nContinue from here and finish the job.`:""),mk,g,tried)}
+const RISK=/\b(password|passcode|credit card|ssn|social security|hack|exploit|malware|phishing|weapon|bomb|poison|suicide|self.?harm|steal|overdose|dosage|prescription|illegal)\b/i;
+const parseStatus=t=>{const m=t.match(/^STATUS:\s*(done|blocked|needs-guardrail)\s*[-:\u2014]*\s*(.*)$/im);return m?{s:m[1].toLowerCase(),note:m[2].trim()}:{s:"done",note:""}};
+function org(g){const ms=g.members.map(byId).filter(x=>x&&x.id!=="chief"),ds=[...new Set(ms.filter(x=>x.dept&&x.id!=="guardrail").map(x=>x.dept))];
+ return ds.map(d=>{const m=ms.filter(x=>x.dept===d),mg=m.find(x=>x.role==="manager");return`- ${d}${mg?" (manager: "+mg.name+")":""}: `+m.map(x=>x.id+" = "+x.job).join("; ")}).join("\n")}
+function charter(a,g){return`\n\nTEAM "${g.name}". Chief (Claude) runs the whole process, assigns work and is told how it goes. Guardrail is the safety manager: Chief calls it when a request or answer may be risky.\n${org(g)}\nYOU: ${a.name} (${a.role}, ${a.dept}), reports to ${a.boss?nm(a.boss):"Chief"}. YOUR JOB: ${a.job}.\nRULES: Do your own job well and stay in it. If you need a teammate's skill, end with up to 2 lines "@id: question". Chief reads your STATUS, so finish with one last line: "STATUS: done - <what you did, under 15 words>", or "STATUS: blocked - <why>", or "STATUS: needs-guardrail - <the risk>" if the work could be harmful, private or unsafe.`}
+function notify(g,who,text,kind="info"){const L=rt[g.id].log;L.unshift({t:Date.now(),who,text,kind});if(L.length>40)L.pop();if(g===cur)plog()}
+function phase(g,p){rt[g.id].phase=p;if(g===cur)board()}
+function plog(){const b=$("#plog");b.innerHTML="";rt[cur.id].log.forEach(n=>{const r=el("div","nl "+n.kind);r.append(el("span","tm",new Date(n.t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})),el("b","",nm(n.who)),el("span","",n.text));b.append(r)})}
+function bell(){if(window.Notification&&Notification.permission==="granted"&&localStorage.getItem("nt")==="1"&&document.hidden)new Notification("Agent Hub",{body:"Chief has finished your mission."})}
+function parsePlan(txt,goal,g){const none={input:false,output:false,why:""};try{const j=JSON.parse(txt.match(/\{[\s\S]*\}/)[0]),ids=new Set(),gr=j.guardrail||{};
+ const ts=(j.tasks||[]).filter(t=>t.id&&t.task&&g.members.includes(t.agent)&&t.agent!=="chief"&&!ids.has(String(t.id))&&ids.add(String(t.id))).slice(0,5);
+ if(ts.length)return{guard:{input:!!gr.input,output:!!gr.output,why:String(gr.why||"")},tasks:ts.map(t=>({id:String(t.id),agent:t.agent,task:t.task,after:(t.after||[]).map(String).filter(i=>ids.has(i)&&i!==String(t.id)),state:"queued"}))}}catch(e){}
+ return{guard:none,tasks:[{id:"t1",agent:g.members.find(m=>m!=="chief"),task:goal,after:[],state:"queued"}]}}
+// Chief calls Guardrail only when needed. Returns {v:"SAFE"|"CAUTION"|"BLOCK",why}.
+async function guard(g,what,text,why){const gr=byId("guardrail");if(!gr)return{v:"SAFE"};
+ post({from:"chief",to:"guardrail",text:`Please check this ${what}${why?" ("+why+")":""}.`},g);notify(g,"chief",`asked Guardrail to check the ${what}`);
+ let r;try{r=await delegate(gr,`Check this ${what}:\n${text.slice(0,3000)}`,()=>gr.prompt,g)}catch(e){notify(g,"guardrail","safety check could not run: "+e.message,"warn");post({from:"hub",text:"The safety check could not run ("+e.message+"). Going ahead with extra care.",warn:1},g);return{v:"CAUTION",why:"safety check could not run"}}
+ const m=r.text.match(/^(SAFE|CAUTION|BLOCK)\b[:\s-]*(.*)$/im),v=m?m[1].toUpperCase():"CAUTION",w=(m?m[2]:r.text).trim();
+ post({from:r.by.id,to:"chief",text:r.text.trim(),via:r.via},g);notify(g,"guardrail",`${what}: ${v}${w?" - "+w:""}`,v==="BLOCK"?"bad":v==="CAUTION"?"warn":"ok");return{v,why:w}}
+async function runTask(t,done,goal,g,caution=""){t.state="work";board();let a=byId(t.agent);const T=TS(g);
+ const ctx=t.after.map(i=>`[${nm(T.find(x=>x.id===i).agent)} result]\n${done[i]}`).join("\n\n");post({from:t.src||"chief",to:a.id,text:t.task},g);notify(g,"chief",`assigned to ${a.name}: ${t.task.slice(0,70)}`);
+ const ask=(ctx?ctx+"\n\n":"")+"Task: "+t.task+"\nOverall goal: "+goal+(caution?"\nGuardrail caution: "+caution+" Stay within safe limits.":""),mk=ag=>ag.prompt+charter(ag,g);
+ let r=await delegate(a,ask,mk,g);if(r.by.id!==a.id){t.from=a.id;t.agent=r.by.id}a=r.by;let st=parseStatus(r.text),out=strip(r.text);post({from:a.id,to:"all",text:out,via:r.via},g);board();
+ if(st.s==="blocked"){const alt=pick(a,g,new Set([a.id]));if(alt){post({from:"chief",to:alt.id,text:`${a.name} is blocked (${st.note||"no reason given"}). ${alt.name}, please take this over.`},g);notify(g,"chief",`${a.name} blocked: ${st.note||"no reason"}. Reassigned to ${alt.name}`,"warn");
+   t.from=a.id;t.agent=alt.id;board();r=await delegate(alt,ask,mk,g);a=r.by;t.agent=a.id;st=parseStatus(r.text);out=strip(r.text);post({from:a.id,to:"all",text:out,via:r.via},g)}}
+ const qs=[...r.text.matchAll(/^@(\w+):\s*(.+)$/gm)].filter(m=>g.members.includes(m[1])&&m[1]!=="chief"&&m[1]!==a.id).slice(0,2);
+ if(qs.length&&st.s!=="blocked"){const ans=await Promise.all(qs.map(async m=>{const b=byId(m[1]);post({from:a.id,to:b.id,text:m[2]},g);notify(g,a.id,`asked ${b.name} for help`);
+   const x=await delegate(b,m[2]+"\n\nContext: "+t.task,ag=>ag.prompt+charter(ag,g)+" Answer briefly and do not ask further questions.",g,new Set([a.id]));post({from:x.by.id,to:a.id,text:strip(x.text),via:x.via},g);return`${x.by.name}: ${strip(x.text)}`}));
+  const f=await delegate(a,ask+"\n\nYour draft:\n"+out+"\n\nTeammate answers:\n"+ans.join("\n")+"\n\nWrite your improved final result. No @ lines.",ag=>ag.prompt,g);
+  st=parseStatus(f.text).s!=="done"?parseStatus(f.text):st;out=strip(f.text);post({from:f.by.id,to:"chief",text:out,via:f.via},g)}
+ if(st.s==="needs-guardrail"){const v=await guard(g,"result from "+a.name,out,st.note);if(v.v==="BLOCK")out=`[Withheld by Guardrail: ${v.why}]`;else if(v.v==="CAUTION")t.caution=v.why}
+ t.status=st.s;t.note=st.note;notify(g,a.id,st.s==="blocked"?"still blocked: "+st.note:"done"+(st.note?": "+st.note:""),st.s==="blocked"?"warn":"ok");
+ done[t.id]=out;t.state="done";board()}
+async function direct(id,text,g){const t={id:"m"+(++mid),agent:id,task:text,after:[],state:"queued",src:"you"};TS(g).push(t);board();await runTask(t,{},text,g)}
+function chips(){const c=$("#chips");c.innerHTML="";cur.members.filter(m=>byId(m)).forEach(m=>{const b=el("button","sm","@"+m);b.type="button";b.onclick=()=>{const q=$("#q");q.value=(q.value+" @"+m+" ").trimStart();q.focus()};c.append(b)})}
+function stop(g,why){phase(g,"Stopped by Guardrail");post({from:"chief",to:"you",text:"I can't take this on. Guardrail says: "+why,final:1},g)}
+async function mission(goal,g,hint=[]){calls=0;const R=rt[g.id],T=R.tasks;T.length=0;R.log.length=0;board();const ch=byId("chief");
+ post({from:"you",to:"chief",text:goal},g);phase(g,"Intake");notify(g,"you","new goal: "+goal.slice(0,80));let caution="",pre=false,v;
+ if(RISK.test(goal)){pre=true;phase(g,"Safety check");v=await guard(g,"request",goal,"sensitive topic");if(v.v==="BLOCK")return stop(g,v.why);if(v.v==="CAUTION")caution=v.why}
+ phase(g,"Planning");
+ const plan=`You are Chief, the process owner of the "${g.name}" team. Team:\n${org(g)}\nProcess: Intake, Plan, Assign, Work, Review, Deliver. Split the goal into 1-5 tasks and give each to the best member by their job. A task may wait for others via "after" (list of task ids); independent tasks run in parallel. Decide whether Guardrail must check the request ("input") or your final answer ("output"): only when the goal involves harm, private data, legal, medical or financial advice, security or other sensitive matters. Reply ONLY with JSON: {"guardrail":{"input":false,"output":false,"why":""},"tasks":[{"id":"t1","agent":"agentid","task":"...","after":[]}]}${hint.length?"\nThe user asked for these members to be involved, so assign tasks to them: "+hint.map(nm).join(", ")+".":""}`;
+ const p=await delegate(ch,goal,()=>plan,g),pp=parsePlan(p.text,goal,g);T.push(...pp.tasks);board();
+ post({from:"chief",to:"all",text:"Plan:\n"+T.map(t=>`${t.id} \u00b7 ${nm(t.agent)}: ${t.task}`).join("\n"),via:p.via},g);notify(g,"chief",`plan ready with ${T.length} task(s)`,"ok");
+ if(pp.guard.input&&!pre){phase(g,"Safety check");v=await guard(g,"request",goal,pp.guard.why);if(v.v==="BLOCK")return stop(g,v.why);if(v.v==="CAUTION")caution=v.why}
+ phase(g,"Working");const done={};
+ while(T.some(t=>t.state!=="done")){const ready=T.filter(t=>t.state==="queued"&&t.after.every(i=>done[i]!==undefined));
+  if(!ready.length){T.filter(t=>t.state==="queued").forEach(t=>t.after=[]);continue}await Promise.all(ready.map(t=>runTask(t,done,goal,g,caution)))}
+ phase(g,"Reviewing");const reports=T.map(t=>`- ${nm(t.agent)}: ${t.status||"done"}${t.note?" - "+t.note:""}${t.caution?" (Guardrail caution: "+t.caution+")":""}`).join("\n");
+ const f=await delegate(ch,"Goal: "+goal+"\n\nTeam results:\n"+T.map(t=>`[${nm(t.agent)}] ${done[t.id]}`).join("\n\n")+"\n\nStatus reports sent to you:\n"+reports,()=>"You are Chief. Review the results, fix conflicts, and write the final answer for the user. Say plainly if anything is missing.",g);
+ let final=f.text;if(pp.guard.output||caution||T.some(t=>t.caution)||RISK.test(final)){phase(g,"Safety check");v=await guard(g,"final answer",final,pp.guard.why);
+  if(v.v==="BLOCK"){notify(g,"chief","final answer withheld by Guardrail","bad");return stop(g,v.why)}if(v.v==="CAUTION")final+="\n\nGuardrail note: "+v.why}
+ phase(g,"Delivered");notify(g,"chief","delivered the final answer to you","ok");post({from:"chief",to:"you",text:final,via:f.via,final:true},g);bell()}
+$("#f").onsubmit=async e=>{e.preventDefault();const t=$("#q").value.trim();if(!t||busy)return;$("#q").value="";busy=1;$("#go").disabled=true;calls=0;const g=cur;
+ try{const known=[...new Set([...t.matchAll(/@([a-z]+)/gi)].map(m=>m[1].toLowerCase()))].filter(i=>byId(i)),inG=known.filter(i=>g.members.includes(i)),out=known.filter(i=>!g.members.includes(i)),clean=t.replace(/@[a-z]+\s*/gi,"").trim()||t;
+  if(out.length&&!inG.length)post({from:"hub",text:out.map(nm).join(", ")+" is not in "+g.name+". Press New to add it to a group, or pick another group.",err:1},g);
+  else if(inG.includes("chief")||(!inG.length&&target==="team"))await mission(t,g,inG.filter(i=>i!=="chief"));
+  else await Promise.all((inG.length?inG:[target]).map(id=>direct(id,clean,g)))}
+ catch(x){post({from:"hub",text:x.message,err:1},g)}finally{busy=0;$("#go").disabled=false;board();quota()}};
+$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey))$("#f").requestSubmit()});
+$("#pz").checked=usePuter;$("#pz").onchange=e=>{usePuter=e.target.checked;localStorage.setItem("pz",usePuter?"1":"0");pStatus();roster()};
+$("#pc").onclick=async()=>{try{await puter.auth.signIn();await puterCheck()}catch(e){const c=String(e?.code||e?.error?.code||"");notice("pc",c==="popup_blocked"?"Your browser blocked the Puter sign-in window. Allow pop-ups for this site, then press Connect Puter again.":c==="auth_window_closed"?"The Puter sign-in window was closed before it finished. Press Connect Puter to try again.":"Puter sign-in did not finish. Press Connect Puter to try again.")}};
+$("#nt").checked=localStorage.getItem("nt")==="1";$("#nt").onchange=async e=>{if(!e.target.checked){localStorage.setItem("nt","0");return}if(!window.Notification){e.target.checked=false;notice("nn","This browser cannot show notifications.");return}const p=await Notification.requestPermission();if(p==="granted")localStorage.setItem("nt","1");else{e.target.checked=false;localStorage.setItem("nt","0");notice("nn","Notifications are blocked for this site. Allow them in your browser settings, then tick the box again.")}};
+$("#grp").onchange=e=>setGroup(e.target.value);
+$("#newg").onclick=()=>{$("#gn").value="";$("#gm").innerHTML="";agents.filter(a=>a.id!=="chief").forEach(a=>{const l=el("label");const c=el("input");c.type="checkbox";c.value=a.id;l.append(c," "+a.name+" · "+a.job);$("#gm").append(l)});$("#dlg").showModal()};
+$("#dlg").onclose=()=>{if($("#dlg").returnValue!=="ok")return;const m=[...$("#gm").querySelectorAll("input:checked")].map(c=>c.value);groups.push({id:"g"+Date.now(),name:$("#gn").value.trim().slice(0,40),members:["chief",...m]});save();setGroup(groups[groups.length-1].id)};
+$("#delg").onclick=()=>{if(busy||groups.length<2||!confirm('Delete group "'+cur.name+'"?'))return;groups=groups.filter(g=>g!==cur);save();setGroup(groups[0].id)};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.body.dataset.tab=b.dataset.t;document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b))});
+async function init(){try{agents=await api("/api/agents")}catch(e){if(!tried0++){K=prompt("Password for Agent Hub")||"";localStorage.setItem("k",K);return init()}document.body.insertAdjacentHTML("beforeend","<p style='grid-column:1/-1;padding:16px'>Wrong password. Reload to try again.</p>");return}
+ try{groups=JSON.parse(localStorage.getItem("groups")||"null")}catch(e){}if(!Array.isArray(groups)||!groups.length)groups=[...DEF,{id:"all",name:"Everyone",members:agents.map(a=>a.id)}];
+ if(!localStorage.getItem("seed3")){if(!groups.some(g=>g.id==="web"))groups.push({id:"web",name:"Web studio",members:["chief","designer","coder","tester","reviewer","writer"]});localStorage.setItem("seed3","1")}
+ if(!localStorage.getItem("seed4")){if(!groups.some(g=>g.id==="assist"))groups.push({id:"assist",name:"Assistance team",members:["chief","gemini","planner","drafter","notetaker","tutor"]});localStorage.setItem("seed4","1")}
+ {const all=groups.find(g=>g.id==="all");if(all)all.members=agents.map(a=>a.id)}
+ groups.forEach(g=>g.members=["chief",...g.members.filter(m=>m!=="chief"&&byId(m))]);save();setGroup(localStorage.getItem("gid"));await puterCheck();await quota();setInterval(quota,60000)}
+if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js");init();
+</script></body></html>
